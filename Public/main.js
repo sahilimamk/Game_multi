@@ -56,21 +56,28 @@ function gameloop() {
     draw();
     requestAnimationFrame(gameloop);
 }
-console.log(keys);
+const socketUrl = new URL('/', window.location.href);
+socketUrl.protocol = socketUrl.protocol === 'https:' ? 'wss:' : 'ws:';
+const socket = new WebSocket(socketUrl);
+const connectionStatus = document.getElementById('connection-status');
+const roundStatus = document.getElementById('round-status');
 
-//websocket connection to connect to server
-const socket = new WebSocket("wss://game-multi-nf73.onrender.com/");
+socket.addEventListener('open', () => {
+    connectionStatus.textContent = 'Connected';
+});
+socket.addEventListener('close', () => {
+    for (const key of Object.keys(keys)) delete keys[key];
+    connectionStatus.textContent = 'Disconnected. Reload to rejoin.';
+});
 socket.addEventListener('message', (e) => {
     const state = JSON.parse(e.data);
 
     if (state.type === "GAME_OVER") {
-        alert(state.winner + " wins!");
+        roundStatus.textContent = state.winner === 'player1'
+            ? 'Player 1 won the last round.'
+            : 'Player 2 won the last round.';
         return;
     }
-
-    // rest of your existing code
-
-    // console.log("state.bullets:", state.bullets);
 
     player1.px = state.player1.px;
     player1.py = state.player1.py;
@@ -81,7 +88,7 @@ socket.addEventListener('message', (e) => {
 
     entities.length = 2; // keep player and player2, wipe old bullets
     for (const b of state.bullets) {
-        b.color = b.owner === "player1" ? Theme.colors.bullet : Theme.colors.bullet;
+        b.color = Theme.colors.bullet;
         entities.push(b);
     }
 });
@@ -89,7 +96,6 @@ socket.addEventListener('message', (e) => {
 window.onload = () => {
     resize();
     gameloop();
-    console.log("Initial draw complete");
 };
 
 if (document.readyState === "complete") {

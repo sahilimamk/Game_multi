@@ -3,12 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Game of Life</title>
+    <title>DraftShot</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <canvas id="gameCanvas"></canvas>
+    <main class="game">
+        <header class="game-header">
+            <h1>DraftShot</h1>
+            <p id="connection-status" role="status">Connecting to game server…</p>
+        </header>
+        <canvas id="gameCanvas" aria-label="DraftShot game arena"></canvas>
+        <p id="round-status" class="round-status" role="status">First to five wins.</p>
+        <p class="controls">Player 1: WASD + Space · Player 2: Arrow keys + Enter</p>
+    </main>
 
     <script src="style.js"></script>
     <script src="world.js"></script>
