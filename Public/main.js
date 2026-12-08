@@ -1,10 +1,4 @@
-
-for (let y = 0; y < rows; y++) {
-    map[y] = [];
-    for (let x = 0; x < cols; x++) {
-        map[y][x] = GRASS;
-    }
-}
+const { rows, cols, GRASS, WATER, SOIL, map } = DraftShotWorld;
 
 const player1 = {
     controls: {
@@ -55,34 +49,10 @@ const entities = [player1, player2];
 const keys = {};
 
 
-//create a patch of soil or water in the map like a cricle 
-function createPatch(cx, cy, radius, type) {
-    for (let y = -radius; y <= radius; y++) {
-        for (let x = -radius; x <= radius; x++) {
-            let dx = cx + x;
-            let dy = cy + y;
-            if (dx >= 0 && dx < cols && dy >= 0 && dy < rows) {
-                if (x * x + y * y <= radius * radius) {
-                    map[dy][dx] = type;
-                }
-            }
-        }
-    }
-}
-
-
-
-createPatch(10, 8, 4, WATER);  // Lake 1
-createPatch(25, 5, 3, WATER);  // Lake 2
-createPatch(5, 12, 3, SOIL);   // Soil Patch 1
-
-
-
-
 // renders the whole game
 function gameloop() {
-    handleClientInput(player1, keys, player2, map, rows, cols);
-    handleClientInput(player2, keys, player1, map, rows, cols);
+    handleClientInput(player1, keys, player2, map);
+    handleClientInput(player2, keys, player1, map);
     draw();
     requestAnimationFrame(gameloop);
 }

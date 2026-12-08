@@ -1,10 +1,24 @@
+    const { GRASS: WALKABLE_TILE } = typeof module !== 'undefined' && module.exports
+        ? require('./world.js')
+        : DraftShotWorld;
 
-    function canMove(x, y, map) {
-        return (map[y][x] !== WATER && map[y][x] !== SOIL);
+    function canOccupy(box, map) {
+        // A box that touches a tile edge doesn't occupy the neighboring tile.
+        const left = Math.floor(box.px);
+        const top = Math.floor(box.py);
+        const right = Math.ceil(box.px + box.width) - 1;
+        const bottom = Math.ceil(box.py + box.height) - 1;
+
+        for (let y = top; y <= bottom; y++) {
+            for (let x = left; x <= right; x++) {
+                if (map[y]?.[x] !== WALKABLE_TILE) return false;
+            }
+        }
+        return true;
     }
 
     // SHARED — works on both client and server
-    function applyMovement(p, dirX, dirY, target, map, rows, cols) {
+    function applyMovement(p, dirX, dirY, target, map) {
 
         let newX = p.px;
         let newY = p.py;
@@ -27,17 +41,7 @@
 
         };
 
-        // to check for the exact coordinate on the map
-        let gridX = Math.floor(newX);
-        let gridY = Math.floor(newY);
-
-        // When map is null (server-side), skip tile/bounds checks
-        let tileOk = true;
-        if (map && rows != null && cols != null) {
-            tileOk = gridY >= 0 && gridY < rows && gridX >= 0 && gridX < cols && canMove(gridX, gridY, map);
-        }
-
-        if (tileOk && !checkAABB(ghost, target)) {
+        if (canOccupy(ghost, map) && !checkAABB(ghost, target)) {
             p.px = newX;
             p.py = newY;
         }
@@ -48,14 +52,14 @@
     }
 
     // CLIENT ONLY — reads keyboard, calls shared function
-    function handleClientInput(p, keys, target, map, rows, cols) {
+    function handleClientInput(p, keys, target, map) {
         let dirX = 0, dirY = 0;
         if (keys[p.controls.up]) dirY -= p.speed;
         if (keys[p.controls.down]) dirY += p.speed;
         if (keys[p.controls.left]) dirX -= p.speed;
         if (keys[p.controls.right]) dirX += p.speed;
 
-        applyMovement(p, dirX, dirY, target, map, rows, cols);
+        applyMovement(p, dirX, dirY, target, map);
     }
 
 
@@ -113,5 +117,5 @@
     if(typeof module !== "undefined"){
         module.exports = {
             checkAABB, 
-            createBullet, applyMovement, updateBullets, canMove}
+            createBullet, applyMovement, updateBullets, canOccupy}
     }

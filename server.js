@@ -1,7 +1,8 @@
 const express = require('express');
 const http = require('http');
 const WebSocketServer = require('ws').Server;
-const {checkAABB, createBullet, applyMovement, canMove, updateBullets} = require('./Public/physics.js');
+const { createBullet, applyMovement, updateBullets } = require('./Public/physics.js');
+const { map } = require('./Public/world.js');
 
 const app = express();
 
@@ -60,9 +61,7 @@ setInterval(() => {
         if (keys['d'] || keys['arrowright']) dirX += 0.1;
 
         if (dirX !== 0 || dirY !== 0) {
-            applyMovement(p, dirX, dirY, target, null, null, null);
-            p.px = Math.max(0, Math.min(99, p.px));
-            p.py = Math.max(0, Math.min(99, p.py));
+            applyMovement(p, dirX, dirY, target, map);
             
         }
     });
